@@ -1,7 +1,6 @@
 # Information neutrality generates robust biological scaling in stochastic systems
 # Andrea Tabi
 
-# Model calibration (hours, J/h per cell).
 N_grid <- 10^(10:16)
 alpha_grid <- seq(1, 2, length.out = 100)
 phi_grid <- 10^seq(-6, -2, length.out = 101)
@@ -12,7 +11,6 @@ R_ratio <- function(Nmax, alpha, phi, gamma = 1,
   gamma * phi / Bc * Nmax^(alpha / 2 - 1) * sqrt(dt / 2)
 }
 
-# Signed density of the log ratio of two independent metabolic observations.
 p_R <- function(r, R, log = FALSE) {
   u <- exp(abs(r))
   lp <- abs(r) + log1p((1 + u) / R) -
@@ -20,7 +18,6 @@ p_R <- function(r, R, log = FALSE) {
   if (log) lp else exp(lp)
 }
 
-# KL against a fixed, discrete reference ensemble. Equal weights by default.
 kl_curve <- function(N0, alpha_grid, phi, weights = rep(1, length(alpha_grid))) {
   stopifnot(length(alpha_grid) >= 2, all(diff(alpha_grid) > 0),
             length(weights) == length(alpha_grid), all(weights > 0),
@@ -63,7 +60,6 @@ kl_minimum <- function(N0, alpha_grid, phi, weights = rep(1, length(alpha_grid))
   attr(kl_curve(N0, alpha_grid, phi, weights), "minimum")
 }
 
-# Fisher information with respect to alpha at fixed N and phi.
 fisher_alpha <- function(N0, alpha_grid, phi) {
   FI <- vapply(alpha_grid, function(a) {
     R <- R_ratio(N0, a, phi)
@@ -79,8 +75,6 @@ fisher_alpha <- function(N0, alpha_grid, phi) {
   data.frame(Nmax = N0, phi = phi, alpha = alpha_grid, FI_r = FI)
 }
 
-# Sweep phi, then maximize alpha_min along the KL-selected valley.
-# 'minimum' is a function of N and phi returning one data frame row.
 structural_ridge <- function(N_grid, phi_grid, minimum, tol = 1e-5,
                              refine_span = NULL, refine_boundary = TRUE) {
   valleys <- ridges <- vector("list", length(N_grid))
@@ -110,8 +104,6 @@ structural_ridge <- function(N_grid, phi_grid, minimum, tol = 1e-5,
 }
 
 # Temporal coarse-graining: Bbar = Bc*N*(1 + R*Zk), Zk ~ Gamma(k, rate=k).
-# For finite k, return the signed density of r = log(Bbar_next/Bbar).
-# For k = Inf, return the Gaussian limiting density of q = sqrt(k)*r.
 p_cg <- function(r, R, k) {
   stopifnot(length(R) == 1, R > 0, k >= 1)
   if (is.infinite(k)) return(dnorm(r, sd = sqrt(2)*R/(1+R)))
@@ -134,8 +126,6 @@ p_cg <- function(r, R, k) {
   ans
 }
 
-# Common quadrature in log absolute return; for Inf use log absolute q.
-# Folding and the common rescaling at a fixed k preserve KL divergence.
 cg_analysis <- function(N_grid, phi_grid, alpha_grid, k_grid, n_t = 2800L) {
   R_lo <- min(R_ratio(max(N_grid), min(alpha_grid), min(phi_grid)),
               R_ratio(min(N_grid), min(alpha_grid), min(phi_grid)))
@@ -180,6 +170,5 @@ cg_analysis <- function(N_grid, phi_grid, alpha_grid, k_grid, n_t = 2800L) {
 }
 
 
-# Display infinity as a separate final category, not as a finite block size.
 block_position <- function(k) match(k, k_grid)
 block_labels <- c("1", "2", "4", "8", "16", "32", "Inf")

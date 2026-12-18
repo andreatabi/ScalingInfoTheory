@@ -116,7 +116,7 @@ ggplot(ridge_weights, aes(Nmax, R, color = factor(lambda))) +
   theme_classic()
 
 
-# S5.1: Sensitivity to the upper pooling boundary ---------------------------
+# S5: Sensitivity to the upper pooling boundary ---------------------------
 
 upper_bounds <- c(1.8, 1.9, 2)
 
